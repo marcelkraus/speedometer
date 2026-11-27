@@ -4,6 +4,7 @@ import UIKit
 class RootViewController: UIViewController {
     private let locationManager = CLLocationManager()
     private var contentViewController: ContentViewController?
+    private var backgroundActivitySession: CLBackgroundActivitySession?
     private var liveUpdatesTask: Task<Void, Never>?
     private var handledAuthorizationStatus: CLAuthorizationStatus?
     private var measurement = SpeedMeasurement()
@@ -75,7 +76,11 @@ private extension RootViewController {
         stopLiveUpdates()
         self.contentViewController = contentViewController
         measurement = SpeedMeasurement()
+        contentViewController.delegate = self
+        showTripDistance()
 
+        // Keeps the trip distance counting while the screen is locked or another app is in front.
+        backgroundActivitySession = CLBackgroundActivitySession()
         liveUpdatesTask = observe(CLLocationUpdate.liveUpdates(.automotiveNavigation)) { rootViewController, update in
             rootViewController.handle(update)
         }
@@ -84,6 +89,8 @@ private extension RootViewController {
     func stopLiveUpdates() {
         liveUpdatesTask?.cancel()
         liveUpdatesTask = nil
+        backgroundActivitySession?.invalidate()
+        backgroundActivitySession = nil
         contentViewController = nil
     }
 
@@ -93,6 +100,11 @@ private extension RootViewController {
         }
 
         contentViewController?.render(readout)
+        showTripDistance()
+    }
+
+    func showTripDistance() {
+        contentViewController?.tripDistance = measurement.tripDistance
     }
 
     @discardableResult
@@ -108,6 +120,15 @@ private extension RootViewController {
                 }
             } catch {}
         }
+    }
+}
+
+// MARK: - ContentViewControllerDelegate
+
+extension RootViewController: ContentViewControllerDelegate {
+    func contentViewControllerDidResetTripDistance(_: ContentViewController) {
+        measurement.resetTripDistance()
+        showTripDistance()
     }
 }
 

@@ -72,4 +72,20 @@ class UnitTests: XCTestCase {
 
         XCTAssertEqual(speed, 36)
     }
+
+    func testTripDistanceInKilometersForKilometersPerHourMetersPerSecondAndSplit() {
+        let german = Locale(identifier: "de_DE")
+
+        XCTAssertEqual(Unit.kilometersPerHour.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+        XCTAssertEqual(Unit.metersPerSecond.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+        XCTAssertEqual(Unit.split500.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+    }
+
+    func testTripDistanceInMilesForMilesPerHour() {
+        XCTAssertEqual(Unit.milesPerHour.localizedTripDistance(for: 16093.44, locale: Locale(identifier: "en_US")), "10.0 mi")
+    }
+
+    func testTripDistanceInNauticalMilesForKnots() {
+        XCTAssertEqual(Unit.knots.localizedTripDistance(for: 1852.0, locale: Locale(identifier: "en_US")), "1.0 nmi")
+    }
 }

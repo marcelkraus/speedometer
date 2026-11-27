@@ -43,13 +43,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacho benötigt deine Standortdaten während der Nutzung, um dir deine aktuelle Geschwindigkeit anzeigen zu können."
+            "value" : "Tacho benötigt deine Standortdaten während der Nutzung, um dir deinen Standort, deine aktuelle Geschwindigkeit und deine Tagesstrecke anzeigen zu können, auch bei gesperrtem Bildschirm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speedometer needs access to your location data while in use to display your current speed."
+            "value" : "Speedometer needs access to your location data while in use to display your location, your current speed, and your trip distance, even with the screen locked."
           }
         }
       }

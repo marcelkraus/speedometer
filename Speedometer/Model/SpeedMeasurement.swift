@@ -30,12 +30,21 @@ enum Readout: Equatable {
 
 struct SpeedMeasurement {
     private static let maximumAge: TimeInterval = 2.0
+    private static let maximumCountedHorizontalAccuracy: CLLocationAccuracy = 20.0
     private static let maximumSpeedAccuracy: CLLocationSpeedAccuracy = 2.0
+    private static let minimumCountedSpeed: CLLocationSpeed = 0.5
 
+    private let defaults: UserDefaults
     private let now: () -> Date
     private var lastLocation: Location?
+    private var lastAcceptedLocation: CLLocation?
 
-    init(now: @escaping () -> Date = Date.init) {
+    var tripDistance: CLLocationDistance {
+        defaults.double(forKey: Key.tripDistance)
+    }
+
+    init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
+        self.defaults = defaults
         self.now = now
     }
 
@@ -48,6 +57,7 @@ struct SpeedMeasurement {
             }
 
             remember(location)
+            countTripDistance(to: location)
 
             return .speed(metersPerSecond: location.speed, location: lastLocation)
         case .noSignal:
@@ -62,6 +72,11 @@ struct SpeedMeasurement {
             return .speed(metersPerSecond: 0.0, location: lastLocation)
         }
     }
+
+    mutating func resetTripDistance() {
+        defaults.set(0.0, forKey: Key.tripDistance)
+        lastAcceptedLocation = nil
+    }
 }
 
 // MARK: - Private Methods
@@ -73,7 +88,20 @@ private extension SpeedMeasurement {
             && now().timeIntervalSince(location.timestamp) <= Self.maximumAge
     }
 
+    func isCounted(_ location: CLLocation) -> Bool {
+        (0.0 ... Self.maximumCountedHorizontalAccuracy).contains(location.horizontalAccuracy)
+            && location.speed > Self.minimumCountedSpeed
+    }
+
     mutating func remember(_ location: CLLocation) {
         lastLocation = Location(location)
+    }
+
+    mutating func countTripDistance(to location: CLLocation) {
+        if let lastAcceptedLocation, isCounted(lastAcceptedLocation), isCounted(location) {
+            defaults.set(tripDistance + location.distance(from: lastAcceptedLocation), forKey: Key.tripDistance)
+        }
+
+        lastAcceptedLocation = location
     }
 }

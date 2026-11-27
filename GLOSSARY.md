@@ -44,6 +44,10 @@ _Avoid_: donation, in-app purchase, unlock
 The part of the settings that offers the three tips to a user who is not yet a supporter. In code it is `InAppStoreViewController`.
 _Avoid_: store, shop
 
+**Trip distance** (Tagesstrecke):
+How far the phone has moved since the user last reset it, shown below the location as “Trip distance 12.3 km” in the length unit of the selected unit: kilometers for km/h, m/s and the split, miles for mph, nautical miles for knots. It counts only while the phone moves with an accurate location, also in the background and with the screen locked, and survives launches.
+_Avoid_: odometer, trip, mileage
+
 **Unit** (Einheit):
 The selected speed unit: km/h, mph, m/s, knots or the split. A swipe down selects the next one.
 _Avoid_: speed type
