@@ -40,3 +40,5 @@ The purchase tests run against `StoreKit Configuration.storekit` through `StoreK
 A `release/vX.Y.Z` branch leaves `develop`, is merged into `main` with an annotated tag and back into `develop`.
 
 `MARKETING_VERSION` is changed in `project.pbxproj` directly: the target editor in Xcode moves keys from `Info.plist` into the build settings.
+
+`IPHONEOS_DEPLOYMENT_TARGET` is set once, at project level; the targets inherit it and carry no override.
