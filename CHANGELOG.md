@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+### Added
+
+- Added a No signal notice that replaces the speed with “–” while the phone has no usable location
+- Added a Precise Location off notice that replaces the speed with “–” while only an approximate location is allowed
+
 ### Changed
 
 - Set minimum iOS version to iOS 18.0
+
+### Fixed
+
+- Fixed the texts for denied and restricted location access, which were swapped and pointed to outdated settings
 
 ## [Version 1.5] - 2026-11-07
 

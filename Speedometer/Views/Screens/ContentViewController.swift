@@ -62,11 +62,29 @@ class ContentViewController: UIViewController {
         StoreReviewHelper.askForReview(in: view.window?.windowScene)
     }
 
-    func update(with speedProvidedByDevice: Double, at location: Location) {
-        circularView.indicatorFillment = unit.calculateFillment(for: speedProvidedByDevice)
-        speedViewController.speed = unit.calculateSpeed(for: speedProvidedByDevice)
+    func render(_ readout: Readout) {
         speedViewController.unit = unit
-        locationViewController.location = location
+
+        switch readout {
+        case .noSignal:
+            renderUnavailable(message: "ContentViewController.NoSignal".localized)
+        case .preciseLocationOff:
+            renderUnavailable(message: "ContentViewController.PreciseLocationOff".localized)
+        case let .speed(metersPerSecond, location):
+            circularView.indicatorFillment = unit.calculateFillment(for: metersPerSecond)
+            speedViewController.speed = unit.calculateSpeed(for: metersPerSecond)
+            locationViewController.show(location)
+        }
+    }
+}
+
+// MARK: - Private Methods
+
+private extension ContentViewController {
+    func renderUnavailable(message: String) {
+        circularView.indicatorFillment = 0.0
+        speedViewController.speed = nil
+        locationViewController.show(message: message)
     }
 }
 

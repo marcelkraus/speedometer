@@ -3,34 +3,19 @@ import UIKit
 
 class RootViewController: UIViewController {
     private let locationManager = CLLocationManager()
-    private var contentViewController: ContentViewController!
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        locationManager.delegate = self
-    }
+    private var contentViewController: ContentViewController?
+    private var liveUpdatesTask: Task<Void, Never>?
+    private var handledAuthorizationStatus: CLAuthorizationStatus?
+    private var measurement = SpeedMeasurement()
+    private var serviceSession: CLServiceSession?
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        selectViewController()
-    }
-}
-
-// MARK: - CLLocationManagerDelegate
-
-extension RootViewController: CLLocationManagerDelegate {
-    func locationManager(_: CLLocationManager, didChangeAuthorization _: CLAuthorizationStatus) {
-        selectViewController()
-    }
-
-    func locationManager(_: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else {
-            return
+        if locationManager.authorizationStatus != .notDetermined {
+            startServiceSession()
         }
-
-        contentViewController.update(with: location.speed, at: Location(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude))
+        selectViewController()
     }
 }
 
@@ -38,29 +23,90 @@ extension RootViewController: CLLocationManagerDelegate {
 
 private extension RootViewController {
     func selectViewController() {
+        let authorizationStatus = locationManager.authorizationStatus
+        guard authorizationStatus != handledAuthorizationStatus else {
+            return
+        }
+
+        handledAuthorizationStatus = authorizationStatus
+        stopLiveUpdates()
+
         transition(to: LoadingViewController()) { _ in
-            switch CLLocationManager().authorizationStatus {
+            switch authorizationStatus {
             case .notDetermined:
                 let onboardingViewController = OnboardingViewController()
                 onboardingViewController.delegate = self
 
                 self.transition(to: onboardingViewController)
             case .restricted:
-                self.locationManager.stopUpdatingLocation()
-
                 self.transition(to: MessageViewController(messageType: .locationAuthorizationStatusRestricted))
-            case .denied:
-                self.locationManager.stopUpdatingLocation()
-
-                self.transition(to: MessageViewController(messageType: .locationAuthorizationStatusDenied))
             case .authorizedWhenInUse, .authorizedAlways:
-                self.locationManager.startUpdatingLocation()
+                let contentViewController = ContentViewController()
 
-                self.contentViewController = ContentViewController()
-                self.transition(to: self.contentViewController)
-            @unknown default:
-                fatalError("selectViewController() has been detected an unsupported authorization status of the CLLocationManager instance")
+                self.transition(to: contentViewController) { _ in
+                    // The permission may have changed again during the transition.
+                    guard self.handledAuthorizationStatus == authorizationStatus else {
+                        return
+                    }
+
+                    self.startLiveUpdates(for: contentViewController)
+                }
+            default:
+                self.transition(to: MessageViewController(messageType: .locationAuthorizationStatusDenied))
             }
+        }
+    }
+
+    /// Creating the session asks for the permission, so it waits until onboarding is done.
+    func startServiceSession() {
+        guard serviceSession == nil else {
+            return
+        }
+
+        let serviceSession = CLServiceSession(authorization: .whenInUse)
+        self.serviceSession = serviceSession
+
+        observe(serviceSession.diagnostics) { rootViewController, _ in
+            rootViewController.selectViewController()
+        }
+    }
+
+    func startLiveUpdates(for contentViewController: ContentViewController) {
+        stopLiveUpdates()
+        self.contentViewController = contentViewController
+        measurement = SpeedMeasurement()
+
+        liveUpdatesTask = observe(CLLocationUpdate.liveUpdates(.automotiveNavigation)) { rootViewController, update in
+            rootViewController.handle(update)
+        }
+    }
+
+    func stopLiveUpdates() {
+        liveUpdatesTask?.cancel()
+        liveUpdatesTask = nil
+        contentViewController = nil
+    }
+
+    func handle(_ update: CLLocationUpdate) {
+        guard let locationUpdate = LocationUpdate(update) else {
+            return
+        }
+
+        contentViewController?.render(measurement.readout(for: locationUpdate))
+    }
+
+    @discardableResult
+    func observe<Elements: AsyncSequence>(_ elements: Elements, with handle: @escaping (RootViewController, Elements.Element) -> Void) -> Task<Void, Never> {
+        Task { [weak self] in
+            do {
+                for try await element in elements {
+                    guard let self else {
+                        return
+                    }
+
+                    handle(self, element)
+                }
+            } catch {}
         }
     }
 }
@@ -69,6 +115,6 @@ private extension RootViewController {
 
 extension RootViewController: OnboardingViewControllerDelegate {
     func didTapAuthorizeButton() {
-        locationManager.requestWhenInUseAuthorization()
+        startServiceSession()
     }
 }

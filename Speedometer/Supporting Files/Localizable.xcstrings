@@ -18,6 +18,40 @@
         }
       }
     },
+    "ContentViewController.NoSignal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein GPS-Signal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No GPS signal"
+          }
+        }
+      }
+    },
+    "ContentViewController.PreciseLocationOff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genauer Standort ist aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precise Location is off"
+          }
+        }
+      }
+    },
     "InAppStoreViewController.Description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -228,13 +262,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Nutzung von Tacho ist nicht möglich, da der Zugriff auf deine Standortdaten beschränkt wurde.\n\nBitte entferne alle Einschränkungen in deinen Einstellungen:\n\nEinstellungen > Allgemein > Einschränkungen > Ortungsdienste"
+            "value" : "Bitte erlaube Zugriff auf deine Standortdaten, um Tacho nutzen zu können.\n\nDu kannst ihn in den Einstellungen unter Ortungsdienste erlauben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usage of Speedometer is not possible due to restrictions of Location Services.\n\nPlease remove the restrictions here:\n\nSettings > General > Restrictions > Location Services"
+            "value" : "Please allow access to your location data to use Speedometer.\n\nYou can allow it in Settings under Location Services."
           }
         }
       }
@@ -262,13 +296,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte erlaube Zugriff auf deine Standortdaten, um Tacho nutzen zu können.\n\nDu findest die notwendigen Einstellungen hier:\n\nEinstellungen > Datenschutz > Ortungsdienste > Tacho > Beim Verwenden der App"
+            "value" : "Die Nutzung von Tacho ist nicht möglich, da der Zugriff auf deine Standortdaten beschränkt wurde.\n\nBitte entferne die Beschränkung in den Einstellungen unter Bildschirmzeit."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please allow access to your location data to use Speedometer\n\nPlease check the following settings:\n\nSettings > Privacy > Location Services > Speedometer > While Using"
+            "value" : "Usage of Speedometer is not possible due to restrictions of Location Services.\n\nPlease remove the restriction in Settings under Screen Time."
           }
         }
       }

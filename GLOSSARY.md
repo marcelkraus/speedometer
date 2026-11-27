@@ -12,8 +12,16 @@ _Avoid_: dial, ring
 Where the phone is, shown as latitude and longitude in degrees, minutes and seconds.
 _Avoid_: position, coordinates
 
+**No signal** (Kein GPS-Signal):
+The state in which the phone has no usable location: the speed reads “–”, the gauge is empty, and “No GPS signal” stands where the location does.
+_Avoid_: GPS lost, offline
+
+**Precise Location off** (Genauer Standort ist aus):
+The state in which the user allowed only an approximate location: the speed reads “–”, the gauge is empty, and “Precise Location is off” stands where the location does.
+_Avoid_: approximate location, reduced accuracy
+
 **Speed** (Geschwindigkeit):
-How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0.
+How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0, at No signal and Precise Location off “–”.
 _Avoid_: velocity, Tempo
 
 **Split** (min./500m):
