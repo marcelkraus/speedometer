@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added a No signal notice that replaces the speed with “–” while the phone has no usable location
 - Added a Precise Location off notice that replaces the speed with “–” while only an approximate location is allowed
 - Added a trip distance below the location that keeps counting in the background and with the screen locked until it is reset
+- Added an end to background counting after 150 seconds at a standstill or without a speed, so the app stops using location once a trip is over but keeps counting through a red light
 
 ### Changed
 

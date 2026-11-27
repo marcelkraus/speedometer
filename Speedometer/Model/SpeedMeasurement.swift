@@ -26,13 +26,22 @@ enum Readout: Equatable {
     case noSignal
     case preciseLocationOff
     case speed(metersPerSecond: Double, location: Location?)
+
+    /// `nil` when the readout says nothing about movement.
+    var isMoving: Bool? {
+        guard case let .speed(metersPerSecond, _) = self else {
+            return nil
+        }
+
+        return metersPerSecond > SpeedMeasurement.minimumCountedSpeed
+    }
 }
 
 struct SpeedMeasurement {
     private static let maximumAge: TimeInterval = 2.0
     private static let maximumCountedHorizontalAccuracy: CLLocationAccuracy = 20.0
     private static let maximumSpeedAccuracy: CLLocationSpeedAccuracy = 2.0
-    private static let minimumCountedSpeed: CLLocationSpeed = 0.5
+    static let minimumCountedSpeed: CLLocationSpeed = 0.5
 
     private let defaults: UserDefaults
     private let now: () -> Date

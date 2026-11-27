@@ -124,6 +124,16 @@ class SpeedMeasurementTests: XCTestCase {
         XCTAssertEqual(readout, .speed(metersPerSecond: 0.0, location: expectedLocation))
     }
 
+    func testReadoutTellsWhetherThePhoneMoves() {
+        var measurement = SpeedMeasurement(defaults: defaults)
+
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 0.51)))?.isMoving, true)
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 0.5)))?.isMoving, false)
+        XCTAssertEqual(measurement.readout(for: .stationary(nil))?.isMoving, false)
+        XCTAssertNil(measurement.readout(for: .noSignal)?.isMoving)
+        XCTAssertNil(measurement.readout(for: .preciseLocationOff)?.isMoving)
+    }
+
     func testSegmentsBetweenMovingLocationsSum() {
         var measurement = SpeedMeasurement(defaults: defaults)
 

@@ -7,8 +7,23 @@ class RootViewController: UIViewController {
     private var backgroundActivitySession: CLBackgroundActivitySession?
     private var liveUpdatesTask: Task<Void, Never>?
     private var handledAuthorizationStatus: CLAuthorizationStatus?
+    private var isInBackground = false
     private var measurement = SpeedMeasurement()
     private var serviceSession: CLServiceSession?
+    private var standstill = Standstill()
+    private var standstillEndTask: Task<Void, Never>?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        isInBackground = UIApplication.shared.applicationState == .background
+        observe(NotificationCenter.default.notifications(named: UIApplication.didEnterBackgroundNotification)) { rootViewController, _ in
+            rootViewController.enterBackground()
+        }
+        observe(NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification)) { rootViewController, _ in
+            rootViewController.enterForeground()
+        }
+    }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -87,11 +102,47 @@ private extension RootViewController {
     }
 
     func stopLiveUpdates() {
+        pauseLiveUpdates()
+        contentViewController = nil
+    }
+
+    /// Keeps the content screen, so the live updates can resume when the app returns to the foreground.
+    func pauseLiveUpdates() {
         liveUpdatesTask?.cancel()
         liveUpdatesTask = nil
         backgroundActivitySession?.invalidate()
         backgroundActivitySession = nil
-        contentViewController = nil
+        cancelStandstillEnd()
+        standstill = Standstill()
+    }
+
+    func enterBackground() {
+        isInBackground = true
+        scheduleStandstillEnd()
+    }
+
+    func enterForeground() {
+        isInBackground = false
+        cancelStandstillEnd()
+
+        if liveUpdatesTask == nil, let contentViewController {
+            startLiveUpdates(for: contentViewController)
+        }
+    }
+
+    func scheduleStandstillEnd() {
+        guard isInBackground, standstillEndTask == nil, let end = standstill.end else {
+            return
+        }
+
+        standstillEndTask = Task { [weak self] in
+            try? await Task.sleep(until: end, clock: .continuous)
+            guard Task.isCancelled == false else {
+                return
+            }
+
+            self?.pauseLiveUpdates()
+        }
     }
 
     func handle(_ update: CLLocationUpdate) {
@@ -99,8 +150,31 @@ private extension RootViewController {
             return
         }
 
+        trackStandstill(readout)
         contentViewController?.render(readout)
         showTripDistance()
+    }
+
+    func trackStandstill(_ readout: Readout) {
+        let now = ContinuousClock.now
+        // iOS may suspend the app at a standstill, so the timer may not have run.
+        if isInBackground, standstill.hasEnded(at: now) {
+            pauseLiveUpdates()
+
+            return
+        }
+
+        let end = standstill.end
+        standstill.track(readout, at: now)
+        if standstill.end != end {
+            cancelStandstillEnd()
+            scheduleStandstillEnd()
+        }
+    }
+
+    func cancelStandstillEnd() {
+        standstillEndTask?.cancel()
+        standstillEndTask = nil
     }
 
     func showTripDistance() {

@@ -45,7 +45,7 @@ The part of the settings that offers the three tips to a user who is not yet a s
 _Avoid_: store, shop
 
 **Trip distance** (Tagesstrecke):
-How far the phone has moved since the user last reset it, shown below the location as “Trip distance 12.3 km” in the length unit of the selected unit: kilometers for km/h, m/s and the split, miles for mph, nautical miles for knots. It counts only while the phone moves with an accurate location, also in the background and with the screen locked, and survives launches.
+How far the phone has moved since the user last reset it, shown below the location as “Trip distance 12.3 km” in the length unit of the selected unit: kilometers for km/h, m/s and the split, miles for mph, nautical miles for knots. It counts only while the phone moves with an accurate location, also in the background and with the screen locked, where 150 seconds at a standstill, with No signal or with Precise Location off end it, and survives launches.
 _Avoid_: odometer, trip, mileage
 
 **Unit** (Einheit):
