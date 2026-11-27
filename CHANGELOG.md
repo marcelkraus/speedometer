@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- Fixed the knots value, which was slightly too high
+- Fixed the speed showing invalid, inaccurate or stale readings; it keeps the last valid value instead
 - Fixed the texts for denied and restricted location access, which were swapped and pointed to outdated settings
 
 ## [Version 1.5] - 2026-11-07

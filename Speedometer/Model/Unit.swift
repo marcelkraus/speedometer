@@ -52,7 +52,7 @@ enum Unit: String, CaseIterable {
         case .metersPerSecond:
             return speedProvidedByDevice * 1.0
         case .knots:
-            return speedProvidedByDevice * 1.944
+            return speedProvidedByDevice * 1.943844
         case .split500:
             return (500 / (speedProvidedByDevice * 60)) * 60
         }

@@ -60,6 +60,12 @@ class UnitTests: XCTestCase {
         XCTAssertEqual(nextUnit, Unit.kilometersPerHour)
     }
 
+    func testKnotsSpeed() {
+        let unit = Unit.knots
+
+        XCTAssertEqual(unit.calculateSpeed(for: 10.0), 19.43844, accuracy: 0.000001)
+    }
+
     func testConvertedSpeed() {
         let unit = Unit.kilometersPerHour
         let speed = unit.calculateSpeed(for: 10)

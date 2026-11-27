@@ -88,11 +88,11 @@ private extension RootViewController {
     }
 
     func handle(_ update: CLLocationUpdate) {
-        guard let locationUpdate = LocationUpdate(update) else {
+        guard let locationUpdate = LocationUpdate(update), let readout = measurement.readout(for: locationUpdate) else {
             return
         }
 
-        contentViewController?.render(measurement.readout(for: locationUpdate))
+        contentViewController?.render(readout)
     }
 
     @discardableResult

@@ -66,20 +66,59 @@ class SpeedMeasurementTests: XCTestCase {
 
         XCTAssertEqual(readout, .speed(metersPerSecond: 8.0, location: expectedLocation))
     }
+
+    func testNegativeSpeedIsDropped() {
+        var measurement = SpeedMeasurement()
+
+        XCTAssertNil(measurement.readout(for: .location(makeLocation(speed: -0.01))))
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 0.0))), .speed(metersPerSecond: 0.0, location: expectedLocation))
+    }
+
+    func testNegativeSpeedAccuracyIsDropped() {
+        var measurement = SpeedMeasurement()
+
+        XCTAssertNil(measurement.readout(for: .location(makeLocation(speed: 8.0, speedAccuracy: -0.01))))
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 8.0, speedAccuracy: 0.0))), .speed(metersPerSecond: 8.0, location: expectedLocation))
+    }
+
+    func testSpeedAccuracyAboveTwoMetersPerSecondIsDropped() {
+        var measurement = SpeedMeasurement()
+
+        XCTAssertNil(measurement.readout(for: .location(makeLocation(speed: 8.0, speedAccuracy: 2.01))))
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 8.0, speedAccuracy: 2.0))), .speed(metersPerSecond: 8.0, location: expectedLocation))
+    }
+
+    func testReadingOlderThanTwoSecondsIsDropped() {
+        let now = Date(timeIntervalSinceReferenceDate: 1000.0)
+        var measurement = SpeedMeasurement(now: { now })
+
+        XCTAssertNil(measurement.readout(for: .location(makeLocation(speed: 8.0, timestamp: now.addingTimeInterval(-2.01)))))
+        XCTAssertEqual(measurement.readout(for: .location(makeLocation(speed: 8.0, timestamp: now.addingTimeInterval(-2.0)))), .speed(metersPerSecond: 8.0, location: expectedLocation))
+    }
+
+    func testDroppedReadingKeepsTheLastLocationForStationary() {
+        var measurement = SpeedMeasurement()
+        _ = measurement.readout(for: .location(makeLocation(speed: 8.0)))
+        _ = measurement.readout(for: .location(makeLocation(speed: 8.0, speedAccuracy: 5.0, latitude: 48.137)))
+
+        let readout = measurement.readout(for: .stationary(nil))
+
+        XCTAssertEqual(readout, .speed(metersPerSecond: 0.0, location: expectedLocation))
+    }
 }
 
 private extension SpeedMeasurementTests {
-    func makeLocation(speed: CLLocationSpeed) -> CLLocation {
+    func makeLocation(speed: CLLocationSpeed, speedAccuracy: CLLocationSpeedAccuracy = 0.5, latitude: CLLocationDegrees? = nil, timestamp: Date = Date()) -> CLLocation {
         CLLocation(
-            coordinate: CLLocationCoordinate2D(latitude: expectedLocation.latitude, longitude: expectedLocation.longitude),
+            coordinate: CLLocationCoordinate2D(latitude: latitude ?? expectedLocation.latitude, longitude: expectedLocation.longitude),
             altitude: 0.0,
             horizontalAccuracy: 5.0,
             verticalAccuracy: 5.0,
             course: 0.0,
             courseAccuracy: 5.0,
             speed: speed,
-            speedAccuracy: 0.5,
-            timestamp: Date()
+            speedAccuracy: speedAccuracy,
+            timestamp: timestamp
         )
     }
 }

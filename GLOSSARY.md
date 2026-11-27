@@ -21,7 +21,7 @@ The state in which the user allowed only an approximate location: the speed read
 _Avoid_: approximate location, reduced accuracy
 
 **Speed** (Geschwindigkeit):
-How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0, at No signal and Precise Location off “–”.
+How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0, at No signal and Precise Location off “–”. An invalid, inaccurate or stale reading leaves the last speed on screen.
 _Avoid_: velocity, Tempo
 
 **Split** (min./500m):

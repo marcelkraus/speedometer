@@ -29,11 +29,24 @@ enum Readout: Equatable {
 }
 
 struct SpeedMeasurement {
+    private static let maximumAge: TimeInterval = 2.0
+    private static let maximumSpeedAccuracy: CLLocationSpeedAccuracy = 2.0
+
+    private let now: () -> Date
     private var lastLocation: Location?
 
-    mutating func readout(for update: LocationUpdate) -> Readout {
+    init(now: @escaping () -> Date = Date.init) {
+        self.now = now
+    }
+
+    /// A dropped reading returns `nil`, so the screen keeps the last readout.
+    mutating func readout(for update: LocationUpdate) -> Readout? {
         switch update {
         case let .location(location):
+            guard isValid(location) else {
+                return nil
+            }
+
             remember(location)
 
             return .speed(metersPerSecond: location.speed, location: lastLocation)
@@ -54,6 +67,12 @@ struct SpeedMeasurement {
 // MARK: - Private Methods
 
 private extension SpeedMeasurement {
+    func isValid(_ location: CLLocation) -> Bool {
+        location.speed >= 0.0
+            && (0.0 ... Self.maximumSpeedAccuracy).contains(location.speedAccuracy)
+            && now().timeIntervalSince(location.timestamp) <= Self.maximumAge
+    }
+
     mutating func remember(_ location: CLLocation) {
         lastLocation = Location(location)
     }
