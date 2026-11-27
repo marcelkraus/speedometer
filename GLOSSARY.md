@@ -1,0 +1,41 @@
+# Speedometer
+
+The language of an app that shows how fast the iPhone moves and where it is. Each term names its German form, which the app shows as the translation of its English source text.
+
+## Language
+
+**Gauge**:
+The quarter arc around the speed that fills with it, full at 240 km/h, for the split at 7 m/s. The word is never shown in the app. In code it is `CircularView`.
+_Avoid_: dial, ring
+
+**Location** (Standort):
+Where the phone is, shown as latitude and longitude in degrees, minutes and seconds.
+_Avoid_: position, coordinates
+
+**Speed** (Geschwindigkeit):
+How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0.
+_Avoid_: velocity, Tempo
+
+**Split** (min./500m):
+The unit that gives the time for 500 meters as minutes and seconds, as rowers read it.
+_Avoid_: pace
+
+**Supporter**:
+A user who has bought at least one tip that was not refunded. The word is never shown in the app.
+_Avoid_: premium, Pro
+
+**Theme** (Farbmotiv):
+One of the color sets of the app, each with its own app icon: Pear for everyone, Blueberry, Orange and Raspberry for supporters.
+_Avoid_: color scheme, skin
+
+**Tip** (Trinkgeld):
+A one-time purchase of an amount the user chooses, which makes the user a supporter. The app shows the German word nowhere yet.
+_Avoid_: donation, in-app purchase, unlock
+
+**Tip jar** (Sparschwein):
+The part of the settings that offers the three tips to a user who is not yet a supporter. In code it is `InAppStoreViewController`.
+_Avoid_: store, shop
+
+**Unit** (Einheit):
+The selected speed unit: km/h, mph, m/s, knots or the split. A swipe down selects the next one.
+_Avoid_: speed type
