@@ -5,7 +5,7 @@ The language of an app that shows how fast the iPhone moves and where it is. Eac
 ## Language
 
 **Gauge**:
-The quarter arc around the speed that fills with it, full at 240 km/h, for the split at 7 m/s. The word is never shown in the app. In code it is `CircularView`.
+The quarter arc around the speed that fills with it, full at 240 km/h, for the split at 7 m/s, with a tick at every sixth. It glides toward each new reading together with the speed. The word is never shown in the app. In code it is `CircularView`.
 _Avoid_: dial, ring
 
 **Location** (Standort):
@@ -21,7 +21,7 @@ The state in which the user allowed only an approximate location: the speed read
 _Avoid_: approximate location, reduced accuracy
 
 **Speed** (Geschwindigkeit):
-How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0, at No signal and Precise Location off “–”. An invalid, inaccurate or stale reading leaves the last speed on screen.
+How fast the phone moves, in the selected unit, as a whole number or, for the split, as minutes and seconds; at or below 0.5 m/s it reads 0, at No signal and Precise Location off “–”. Between readings it counts toward the latest one together with the gauge, unless Reduce Motion is on. An invalid, inaccurate or stale reading leaves the last speed on screen.
 _Avoid_: velocity, Tempo
 
 **Split** (min./500m):

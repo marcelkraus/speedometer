@@ -6,7 +6,7 @@ protocol ContentViewControllerDelegate: AnyObject {
 
 class ContentViewController: UIViewController {
     private let circularView: CircularView = {
-        let circularView = CircularView(indicatorColor: AppDelegate.shared.theme.interactionColor, trackColor: AppDelegate.shared.theme.tertiaryContentColor, indicatorFillment: 0.0)
+        let circularView = CircularView(indicatorColor: AppDelegate.shared.theme.interactionColor, trackColor: AppDelegate.shared.theme.tertiaryContentColor)
         circularView.translatesAutoresizingMaskIntoConstraints = false
 
         return circularView
@@ -17,6 +17,12 @@ class ContentViewController: UIViewController {
     var speedViewController: SpeedViewController!
 
     weak var delegate: ContentViewControllerDelegate?
+
+    private lazy var speedAnimator = SpeedAnimator { [weak self] metersPerSecond in
+        self?.showSpeed(metersPerSecond)
+    }
+
+    private var showsSpeed = false
 
     private lazy var tripDistanceLabel: UILabel = {
         let label = UILabel()
@@ -67,6 +73,10 @@ class ContentViewController: UIViewController {
         didSet {
             speedViewController.unit = unit
             showTripDistance()
+
+            if showsSpeed {
+                showSpeed(speedAnimator.metersPerSecond)
+            }
         }
     }
 
@@ -108,9 +118,9 @@ class ContentViewController: UIViewController {
         case .preciseLocationOff:
             renderUnavailable(message: "ContentViewController.PreciseLocationOff".localized)
         case let .speed(metersPerSecond, location):
-            circularView.indicatorFillment = unit.calculateFillment(for: metersPerSecond)
-            speedViewController.speed = unit.calculateSpeed(for: metersPerSecond)
+            showsSpeed = true
             locationViewController.show(location)
+            speedAnimator.animate(to: metersPerSecond)
         }
     }
 }
@@ -123,8 +133,14 @@ private extension ContentViewController {
         resetTripDistanceButton.isEnabled = tripDistance > 0.0
     }
 
+    func showSpeed(_ metersPerSecond: Double) {
+        circularView.indicatorFillment = unit.calculateFillment(for: metersPerSecond)
+        speedViewController.speed = unit.calculateSpeed(for: metersPerSecond)
+    }
+
     func renderUnavailable(message: String) {
-        circularView.indicatorFillment = 0.0
+        showsSpeed = false
+        speedAnimator.jump(to: 0.0)
         speedViewController.speed = nil
         locationViewController.show(message: message)
     }
