@@ -27,13 +27,13 @@ The tips are non-consumable (ADR-0001).
 ## Build, Test, Format
 
 ```bash
-xcodebuild test -scheme Speedometer -destination 'platform=iOS Simulator,name=iPhone 17e'
+xcodebuild test -scheme Speedometer -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 swiftformat . --config .swiftformat
 ```
 
 The simulator name has to match an installed one; `xcrun simctl list devices available` shows them. Run SwiftFormat before every commit.
 
-The purchase tests run against `StoreKit Configuration.storekit` through `StoreKitTest` and need the host app for its window scene; a user canceling a purchase cannot be simulated there.
+`PurchaseManager` buys, restores and reads the tips through `StoreKitCalls`, so the purchase tests replace it with a fake and need neither `StoreKitTest` nor `StoreKit Configuration.storekit`, which the test runner in Xcode Cloud cannot read; they still need the host app for its window scene. Loading the products and the product IDs are checked by hand: a test purchase from Xcode, where the scheme uses the `.storekit` file.
 
 ## Releases
 

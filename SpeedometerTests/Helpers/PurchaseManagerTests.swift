@@ -1,82 +1,59 @@
 @testable import Speedometer
 import StoreKit
-import StoreKitTest
 import XCTest
 
 @MainActor
 final class PurchaseManagerTests: XCTestCase {
-    private var session: SKTestSession!
+    private var store: FakeStore!
+
     private var purchaseManager: PurchaseManager!
 
     override func setUp() async throws {
         try await super.setUp()
 
-        let configurationURL = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("Speedometer/Supporting Files/StoreKit Configuration.storekit")
-        session = try SKTestSession(contentsOf: configurationURL)
-        session.resetToDefaultState()
-        session.clearTransactions()
-        session.disableDialogs = true
-
-        purchaseManager = PurchaseManager()
+        store = FakeStore()
+        purchaseManager = PurchaseManager(storeKit: store.calls)
         purchaseManager.start()
+        // Updates sent before the subscription, or a first refresh still pending, would make a test pass without the code it tests.
+        try await waitUntil { self.store.isSubscribed && self.store.refreshCount > 0 }
     }
 
     override func tearDown() async throws {
-        session.clearTransactions()
-        session = nil
+        store = nil
         purchaseManager = nil
 
         try await super.tearDown()
     }
 
-    func testProductsAreTheThreeTipsSortedByPrice() async throws {
-        let products = try await purchaseManager.products()
-
-        XCTAssertEqual(products.map(\.id), [
-            "de.marcelkraus.speedometer.tip.incentive.small",
-            "de.marcelkraus.speedometer.tip.incentive.medium",
-            "de.marcelkraus.speedometer.tip.incentive.large",
-        ])
-        XCTAssertTrue(products.allSatisfy { $0.type == .nonConsumable })
-    }
-
     func testPurchaseMakesSupporter() async throws {
-        let product = try await firstProduct()
-
-        let isPurchased = try await purchaseManager.purchase(product, in: windowScene())
+        let isPurchased = try await purchaseManager.purchase(Tip.small, in: windowScene())
 
         XCTAssertTrue(isPurchased)
         XCTAssertTrue(purchaseManager.isSupporter)
     }
 
-    func testFailedPurchaseKeepsNonSupporter() async throws {
-        let product = try await firstProduct()
-        try await session.setSimulatedError(.generic(.unknown), forAPI: .purchase)
+    func testFailedPurchaseThrowsAndKeepsNonSupporter() async throws {
+        store.purchaseError = StoreKitError.networkError(URLError(.notConnectedToInternet))
 
         do {
-            _ = try await purchaseManager.purchase(product, in: windowScene())
+            _ = try await purchaseManager.purchase(Tip.small, in: windowScene())
             XCTFail("A failed purchase has to throw.")
         } catch {
             XCTAssertFalse(purchaseManager.isSupporter)
         }
     }
 
-    func testPendingPurchaseKeepsNonSupporter() async throws {
-        let product = try await firstProduct()
-        session.askToBuyEnabled = true
+    func testPendingOrCanceledPurchaseKeepsNonSupporter() async throws {
+        store.completesPurchase = false
 
-        let isPurchased = try await purchaseManager.purchase(product, in: windowScene())
+        let isPurchased = try await purchaseManager.purchase(Tip.small, in: windowScene())
 
         XCTAssertFalse(isPurchased)
         XCTAssertFalse(purchaseManager.isSupporter)
     }
 
     func testRestoreMakesSupporterForEarlierTip() async throws {
-        try await session.buyProduct(identifier: "de.marcelkraus.speedometer.tip.incentive.medium")
+        store.ownsTip = true
 
         let isSupporter = try await purchaseManager.restore()
 
@@ -90,37 +67,33 @@ final class PurchaseManagerTests: XCTestCase {
     }
 
     func testStartMakesSupporterForEarlierTip() async throws {
-        try await session.buyProduct(identifier: "de.marcelkraus.speedometer.tip.incentive.large")
-        // A tip from an earlier version is finished, so only the current entitlements report it.
-        for await verificationResult in Transaction.unfinished {
-            await verificationResult.unsafePayloadValue.finish()
-        }
+        store.ownsTip = true
 
-        let relaunchedPurchaseManager = PurchaseManager()
+        let relaunchedPurchaseManager = PurchaseManager(storeKit: store.calls)
         relaunchedPurchaseManager.start()
 
         try await waitUntil { relaunchedPurchaseManager.isSupporter }
     }
 
-    func testRefundEndsSupporter() async throws {
-        let product = try await firstProduct()
-        _ = try await purchaseManager.purchase(product, in: windowScene())
+    func testUpdateAfterRefundEndsSupporter() async throws {
+        _ = try await purchaseManager.purchase(Tip.small, in: windowScene())
         XCTAssertTrue(purchaseManager.isSupporter)
-        let transaction = try XCTUnwrap(session.allTransactions().first)
 
-        try session.refundTransaction(identifier: UInt(transaction.identifier))
+        store.ownsTip = false
+        store.sendUpdate()
 
         try await waitUntil { self.purchaseManager.isSupporter == false }
+    }
+
+    func testUpdateAfterApprovedAskToBuyMakesSupporter() async throws {
+        store.ownsTip = true
+        store.sendUpdate()
+
+        try await waitUntil { self.purchaseManager.isSupporter }
     }
 }
 
 private extension PurchaseManagerTests {
-    func firstProduct() async throws -> Product {
-        let products = try await purchaseManager.products()
-
-        return try XCTUnwrap(products.first)
-    }
-
     func windowScene() throws -> UIWindowScene {
         try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     }
@@ -132,5 +105,50 @@ private extension PurchaseManagerTests {
         }
 
         XCTAssertTrue(condition(), file: file, line: line)
+    }
+}
+
+@MainActor
+private final class FakeStore {
+    var completesPurchase = true
+
+    var ownsTip = false
+
+    var purchaseError: Error?
+
+    private(set) var refreshCount = 0
+
+    private var updateContinuations: [AsyncStream<Void>.Continuation] = []
+
+    var isSubscribed: Bool {
+        updateContinuations.isEmpty == false
+    }
+
+    var calls: PurchaseManager.StoreKitCalls {
+        PurchaseManager.StoreKitCalls { [self] in
+            refreshCount += 1
+
+            return ownsTip
+        } purchase: { [self] _, _ in
+            if let purchaseError {
+                throw purchaseError
+            }
+
+            if completesPurchase {
+                ownsTip = true
+            }
+
+            return completesPurchase
+        } sync: {} updates: { [self] in
+            AsyncStream { continuation in
+                updateContinuations.append(continuation)
+            }
+        }
+    }
+
+    func sendUpdate() {
+        for continuation in updateContinuations {
+            continuation.yield()
+        }
     }
 }

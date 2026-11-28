@@ -180,13 +180,13 @@ private extension InAppStoreViewController {
         purchaseButton.setTitle(product.displayPrice, for: .normal)
         purchaseButton.heightAnchor.constraint(equalToConstant: 40.0).isActive = true
         purchaseButton.addAction { [weak self] in
-            guard let self, let windowScene = view.window?.windowScene else {
+            guard let self, let windowScene = view.window?.windowScene, let tip = Tip(rawValue: product.id) else {
                 return
             }
 
             delegate?.tipSelectionViewControllerWillPurchaseProduct(self)
             Task {
-                guard (try? await AppDelegate.shared.purchaseManager.purchase(product, in: windowScene)) == true else {
+                guard (try? await AppDelegate.shared.purchaseManager.purchase(tip, in: windowScene)) == true else {
                     self.delegate?.tipSelectionViewControllerCouldNotPurchaseProduct(self)
 
                     return
