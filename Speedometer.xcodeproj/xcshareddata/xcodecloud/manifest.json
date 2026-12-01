@@ -1,0 +1,9 @@
+{
+  "id" : "f9b5fc67-80b1-478f-98f7-cd2996e3532d",
+  "targets" : [
+    {
+      "id" : "ED68C6F6-7389-4C67-9C1B-69706677370D",
+      "name" : "Speedometer"
+    }
+  ]
+}
