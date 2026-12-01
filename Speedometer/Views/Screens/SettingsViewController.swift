@@ -1,6 +1,7 @@
 import UIKit
 
 protocol SettingsViewControllerDelegate: AnyObject {
+    func settingsViewControllerDidSelectTheme(_ settingsViewController: SettingsViewController)
     func settingsViewControllerDidTapCloseButton(_ settingsViewController: SettingsViewController)
 }
 
@@ -82,17 +83,19 @@ class SettingsViewController: UIViewController {
             fillableCircleView.translatesAutoresizingMaskIntoConstraints = false
             fillableCircleView.backgroundColor = AppDelegate.shared.theme.backgroundColor
             fillableCircleView.addAction { [weak self] in
+                // A second tap before the dismiss would rebuild the content screen twice.
+                self?.view.isUserInteractionEnabled = false
                 AppDelegate.shared.setTheme(theme)
                 guard UIApplication.shared.supportsAlternateIcons else {
                     DispatchQueue.main.async {
-                        self?.dismiss(animated: true, completion: nil)
+                        self?.didSelectTheme()
                     }
                     return
                 }
 
                 UIApplication.shared.setAlternateIconName(theme == .pear ? nil : theme.rawValue) { [weak self] _ in
                     DispatchQueue.main.async {
-                        self?.dismiss(animated: true, completion: nil)
+                        self?.didSelectTheme()
                     }
                 }
             }
@@ -221,6 +224,10 @@ extension SettingsViewController: InAppStoreViewControllerDelegate {
 }
 
 private extension SettingsViewController {
+    func didSelectTheme() {
+        delegate?.settingsViewControllerDidSelectTheme(self)
+    }
+
     var versionNumber: String {
         guard let versionNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
             return "–"

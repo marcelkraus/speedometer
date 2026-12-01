@@ -200,6 +200,20 @@ private extension RootViewController {
 // MARK: - ContentViewControllerDelegate
 
 extension RootViewController: ContentViewControllerDelegate {
+    /// Every screen reads the theme when it is built, so a new content screen shows the new one.
+    func contentViewControllerDidChangeTheme(_ changedContentViewController: ContentViewController) {
+        // The permission may have changed while the settings were open.
+        guard changedContentViewController === contentViewController else {
+            return
+        }
+
+        let contentViewController = ContentViewController()
+        contentViewController.delegate = self
+        self.contentViewController = contentViewController
+        showTripDistance()
+        transition(to: contentViewController)
+    }
+
     func contentViewControllerDidResetTripDistance(_: ContentViewController) {
         measurement.resetTripDistance()
         showTripDistance()

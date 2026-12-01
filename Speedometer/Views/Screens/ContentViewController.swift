@@ -1,6 +1,7 @@
 import UIKit
 
 protocol ContentViewControllerDelegate: AnyObject {
+    func contentViewControllerDidChangeTheme(_ contentViewController: ContentViewController)
     func contentViewControllerDidResetTripDistance(_ contentViewController: ContentViewController)
 }
 
@@ -269,6 +270,12 @@ private extension ContentViewController {
 }
 
 extension ContentViewController: SettingsViewControllerDelegate {
+    func settingsViewControllerDidSelectTheme(_ settingsViewController: SettingsViewController) {
+        settingsViewController.dismiss(animated: true) {
+            self.delegate?.contentViewControllerDidChangeTheme(self)
+        }
+    }
+
     func settingsViewControllerDidTapCloseButton(_ settingsViewController: SettingsViewController) {
         settingsViewController.dismiss(animated: true, completion: nil)
     }
