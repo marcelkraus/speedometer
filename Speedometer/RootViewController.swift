@@ -94,6 +94,14 @@ private extension RootViewController {
         contentViewController.delegate = self
         showTripDistance()
 
+        #if DEBUG
+            if let readout = Readout.screenshot {
+                contentViewController.render(readout)
+
+                return
+            }
+        #endif
+
         // Keeps the trip distance counting while the screen is locked or another app is in front.
         backgroundActivitySession = CLBackgroundActivitySession()
         liveUpdatesTask = observe(CLLocationUpdate.liveUpdates(.automotiveNavigation)) { rootViewController, update in
