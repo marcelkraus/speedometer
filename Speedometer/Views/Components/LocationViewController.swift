@@ -12,16 +12,6 @@ class LocationViewController: UIViewController {
         return locationLabel
     }()
 
-    var location: Location? {
-        didSet {
-            guard let location = location else {
-                return
-            }
-
-            locationLabel.text = "\(location.localizedString.latitude)\n\(location.localizedString.longitude)"
-        }
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -32,5 +22,19 @@ class LocationViewController: UIViewController {
             locationLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             locationLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
+    }
+
+    func show(_ location: Location?) {
+        guard let location else {
+            locationLabel.text = nil
+
+            return
+        }
+
+        locationLabel.text = "\(location.localizedString.latitude)\n\(location.localizedString.longitude)"
+    }
+
+    func show(message: String) {
+        locationLabel.text = message
     }
 }

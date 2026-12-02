@@ -37,6 +37,16 @@ enum Unit: String, CaseIterable {
         return unit
     }
 
+    func localizedTripDistance(for meters: Double, locale: Locale = .current) -> String {
+        let formatter = MeasurementFormatter()
+        formatter.locale = locale
+        formatter.unitOptions = .providedUnit
+        formatter.numberFormatter.minimumFractionDigits = 1
+        formatter.numberFormatter.maximumFractionDigits = 1
+
+        return formatter.string(from: Measurement(value: meters, unit: UnitLength.meters).converted(to: lengthUnit))
+    }
+
     func calculateSpeed(for speedProvidedByDevice: Double) -> Double {
         // There is a minimum of 0.5 m/s needed before the app will return a
         // calculated speed.
@@ -52,7 +62,7 @@ enum Unit: String, CaseIterable {
         case .metersPerSecond:
             return speedProvidedByDevice * 1.0
         case .knots:
-            return speedProvidedByDevice * 1.944
+            return speedProvidedByDevice * 1.943844
         case .split500:
             return (500 / (speedProvidedByDevice * 60)) * 60
         }
@@ -91,5 +101,16 @@ enum Unit: String, CaseIterable {
         }
 
         return String(format: "%.0f", speed)
+    }
+
+    private var lengthUnit: UnitLength {
+        switch self {
+        case .kilometersPerHour, .metersPerSecond, .split500:
+            .kilometers
+        case .milesPerHour:
+            .miles
+        case .knots:
+            .nauticalMiles
+        }
     }
 }

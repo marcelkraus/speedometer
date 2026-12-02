@@ -33,8 +33,14 @@ class SpeedViewController: UIViewController {
         return unitLabel
     }()
 
-    var speed: Double = 0.0 {
+    var speed: Double? = 0.0 {
         didSet {
+            guard let speed else {
+                speedLabel.text = "–"
+
+                return
+            }
+
             speedLabel.text = unit.localizedString(for: speed)
         }
     }

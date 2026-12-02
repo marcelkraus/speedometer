@@ -1,3 +1,4 @@
+import CoreText
 import UIKit
 
 enum Theme: String, CaseIterable {
@@ -61,6 +62,8 @@ extension Theme {
 // MARK: - Fonts
 
 extension Theme {
+    private static let speedFontSize = 92.0
+
     var activityIndicatorFont: UIFont {
         .preferredFont(forTextStyle: .caption2)
     }
@@ -82,7 +85,13 @@ extension Theme {
     }
 
     var speedFont: UIFont {
-        .systemFont(ofSize: 92.0, weight: .thin)
+        let font = UIFont.systemFont(ofSize: Self.speedFontSize, weight: .thin)
+        let monospacedDigits: [UIFontDescriptor.FeatureKey: Int] = [.type: kNumberSpacingType, .selector: kMonospacedNumbersSelector]
+        guard let descriptor = font.fontDescriptor.withDesign(.rounded)?.addingAttributes([.featureSettings: [monospacedDigits]]) else {
+            return font
+        }
+
+        return UIFont(descriptor: descriptor, size: Self.speedFontSize)
     }
 
     var swipeInfoFont: UIFont {

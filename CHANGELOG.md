@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+## [Version 1.6] - 2026-12-02
+
+### Added
+
+- Added a No signal notice that replaces the speed with “–” while the phone has no usable location
+- Added a Precise Location off notice that replaces the speed with “–” while only an approximate location is allowed
+- Added a trip distance below the location that keeps counting in the background and with the screen locked until it is reset
+- Added an end to background counting after 150 seconds at a standstill or without a speed, so the app stops using location once a trip is over but keeps counting through a red light
+
+### Changed
+
+- Changed the gauge to glide between readings, with round ends, a gradient and ticks, and the speed to count up and down with it in rounded digits of fixed width
+- Set minimum iOS version to iOS 18.0
+- Updated the screenshots for the App Store listing
+
+### Fixed
+
+- Fixed the knots value, which was slightly too high
+- Fixed the speed showing invalid, inaccurate or stale readings; it keeps the last valid value instead
+- Fixed the texts for denied and restricted location access, which were swapped and pointed to outdated settings
+
 ## [Version 1.5] - 2026-11-07
 
 ### Added

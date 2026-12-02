@@ -1,8 +1,13 @@
 import UIKit
 
+protocol ContentViewControllerDelegate: AnyObject {
+    func contentViewControllerDidChangeTheme(_ contentViewController: ContentViewController)
+    func contentViewControllerDidResetTripDistance(_ contentViewController: ContentViewController)
+}
+
 class ContentViewController: UIViewController {
     private let circularView: CircularView = {
-        let circularView = CircularView(indicatorColor: AppDelegate.shared.theme.interactionColor, trackColor: AppDelegate.shared.theme.tertiaryContentColor, indicatorFillment: 0.0)
+        let circularView = CircularView(indicatorColor: AppDelegate.shared.theme.interactionColor, trackColor: AppDelegate.shared.theme.tertiaryContentColor)
         circularView.translatesAutoresizingMaskIntoConstraints = false
 
         return circularView
@@ -11,6 +16,37 @@ class ContentViewController: UIViewController {
     var locationViewController: LocationViewController!
 
     var speedViewController: SpeedViewController!
+
+    weak var delegate: ContentViewControllerDelegate?
+
+    private lazy var speedAnimator = SpeedAnimator { [weak self] metersPerSecond in
+        self?.showSpeed(metersPerSecond)
+    }
+
+    private var showsSpeed = false
+
+    private lazy var tripDistanceLabel: UILabel = {
+        let label = UILabel()
+        label.numberOfLines = 0
+        label.font = AppDelegate.shared.theme.locationFont
+        label.textColor = AppDelegate.shared.theme.secondaryContentColor
+        label.textAlignment = .center
+
+        return label
+    }()
+
+    private lazy var resetTripDistanceButton: UIButton = {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(systemName: "arrow.counterclockwise", withConfiguration: UIImage.SymbolConfiguration(font: AppDelegate.shared.theme.locationFont))
+
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.tintColor = AppDelegate.shared.theme.interactionColor
+        button.accessibilityLabel = "ContentViewController.ResetTripDistance.Button".localized
+        button.addTarget(self, action: #selector(confirmTripDistanceReset), for: .touchUpInside)
+
+        return button
+    }()
 
     private lazy var swipeInfoLabel: UILabel = {
         let label = UILabel()
@@ -37,6 +73,17 @@ class ContentViewController: UIViewController {
     var unit: Unit = .selected {
         didSet {
             speedViewController.unit = unit
+            showTripDistance()
+
+            if showsSpeed {
+                showSpeed(speedAnimator.metersPerSecond)
+            }
+        }
+    }
+
+    var tripDistance: Double = 0.0 {
+        didSet {
+            showTripDistance()
         }
     }
 
@@ -49,6 +96,7 @@ class ContentViewController: UIViewController {
         setupSpeedView()
         setupLocationView()
         setupGestureRecognizer()
+        showTripDistance()
     }
 
     @available(*, unavailable)
@@ -62,11 +110,40 @@ class ContentViewController: UIViewController {
         StoreReviewHelper.askForReview(in: view.window?.windowScene)
     }
 
-    func update(with speedProvidedByDevice: Double, at location: Location) {
-        circularView.indicatorFillment = unit.calculateFillment(for: speedProvidedByDevice)
-        speedViewController.speed = unit.calculateSpeed(for: speedProvidedByDevice)
+    func render(_ readout: Readout) {
         speedViewController.unit = unit
-        locationViewController.location = location
+
+        switch readout {
+        case .noSignal:
+            renderUnavailable(message: "ContentViewController.NoSignal".localized)
+        case .preciseLocationOff:
+            renderUnavailable(message: "ContentViewController.PreciseLocationOff".localized)
+        case let .speed(metersPerSecond, location):
+            showsSpeed = true
+            locationViewController.show(location)
+            speedAnimator.animate(to: metersPerSecond)
+        }
+    }
+}
+
+// MARK: - Private Methods
+
+private extension ContentViewController {
+    func showTripDistance() {
+        tripDistanceLabel.text = String(format: "ContentViewController.TripDistance".localized, unit.localizedTripDistance(for: tripDistance))
+        resetTripDistanceButton.isEnabled = tripDistance > 0.0
+    }
+
+    func showSpeed(_ metersPerSecond: Double) {
+        circularView.indicatorFillment = unit.calculateFillment(for: metersPerSecond)
+        speedViewController.speed = unit.calculateSpeed(for: metersPerSecond)
+    }
+
+    func renderUnavailable(message: String) {
+        showsSpeed = false
+        speedAnimator.jump(to: 0.0)
+        speedViewController.speed = nil
+        locationViewController.show(message: message)
     }
 }
 
@@ -79,6 +156,21 @@ class ContentViewController: UIViewController {
         settingsViewController.delegate = self
 
         present(settingsViewController, animated: true, completion: nil)
+    }
+
+    func confirmTripDistanceReset() {
+        let alertController = UIAlertController(title: "ContentViewController.ResetTripDistance.Title".localized, message: nil, preferredStyle: .alert)
+        alertController.addAction(UIAlertAction(title: "ContentViewController.ResetTripDistance.Cancel".localized, style: .cancel))
+        alertController.addAction(UIAlertAction(title: "ContentViewController.ResetTripDistance.Confirm".localized, style: .destructive) { _ in
+            let impactGenerator = UIImpactFeedbackGenerator(style: .medium)
+            impactGenerator.prepare()
+
+            self.delegate?.contentViewControllerDidResetTripDistance(self)
+
+            impactGenerator.impactOccurred()
+        })
+
+        present(alertController, animated: true, completion: nil)
     }
 
     func selectNextUnit() {
@@ -109,14 +201,28 @@ private extension ContentViewController {
         locationViewController = LocationViewController()
         addChild(locationViewController)
 
-        let locationView = locationViewController.view!
-        view.addSubview(locationView)
+        let tripDistanceStackView = UIStackView(arrangedSubviews: [tripDistanceLabel, resetTripDistanceButton])
+        tripDistanceStackView.alignment = .center
 
-        locationView.translatesAutoresizingMaskIntoConstraints = false
+        let stackView = UIStackView(arrangedSubviews: [locationViewController.view, tripDistanceStackView])
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.axis = .vertical
+        stackView.alignment = .center
+        view.addSubview(stackView)
+
+        let freeSpaceLayoutGuide = UILayoutGuide()
+        view.addLayoutGuide(freeSpaceLayoutGuide)
+
         NSLayoutConstraint.activate([
-            locationView.topAnchor.constraint(equalTo: circularView.bottomAnchor),
-            locationView.bottomAnchor.constraint(equalTo: settingsButtonView.topAnchor),
-            locationView.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+            freeSpaceLayoutGuide.topAnchor.constraint(equalTo: circularView.bottomAnchor),
+            freeSpaceLayoutGuide.bottomAnchor.constraint(equalTo: settingsButtonView.topAnchor),
+            resetTripDistanceButton.heightAnchor.constraint(equalToConstant: 44.0),
+            resetTripDistanceButton.widthAnchor.constraint(equalToConstant: 44.0),
+            stackView.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+            stackView.centerYAnchor.constraint(equalTo: freeSpaceLayoutGuide.centerYAnchor),
+            stackView.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20.0),
+            stackView.bottomAnchor.constraint(lessThanOrEqualTo: freeSpaceLayoutGuide.bottomAnchor),
+            stackView.topAnchor.constraint(greaterThanOrEqualTo: freeSpaceLayoutGuide.topAnchor),
         ])
         locationViewController.didMove(toParent: self)
     }
@@ -164,6 +270,12 @@ private extension ContentViewController {
 }
 
 extension ContentViewController: SettingsViewControllerDelegate {
+    func settingsViewControllerDidSelectTheme(_ settingsViewController: SettingsViewController) {
+        settingsViewController.dismiss(animated: true) {
+            self.delegate?.contentViewControllerDidChangeTheme(self)
+        }
+    }
+
     func settingsViewControllerDidTapCloseButton(_ settingsViewController: SettingsViewController) {
         settingsViewController.dismiss(animated: true, completion: nil)
     }

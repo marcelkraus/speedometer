@@ -60,10 +60,32 @@ class UnitTests: XCTestCase {
         XCTAssertEqual(nextUnit, Unit.kilometersPerHour)
     }
 
+    func testKnotsSpeed() {
+        let unit = Unit.knots
+
+        XCTAssertEqual(unit.calculateSpeed(for: 10.0), 19.43844, accuracy: 0.000001)
+    }
+
     func testConvertedSpeed() {
         let unit = Unit.kilometersPerHour
         let speed = unit.calculateSpeed(for: 10)
 
         XCTAssertEqual(speed, 36)
+    }
+
+    func testTripDistanceInKilometersForKilometersPerHourMetersPerSecondAndSplit() {
+        let german = Locale(identifier: "de_DE")
+
+        XCTAssertEqual(Unit.kilometersPerHour.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+        XCTAssertEqual(Unit.metersPerSecond.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+        XCTAssertEqual(Unit.split500.localizedTripDistance(for: 12345.0, locale: german), "12,3 km")
+    }
+
+    func testTripDistanceInMilesForMilesPerHour() {
+        XCTAssertEqual(Unit.milesPerHour.localizedTripDistance(for: 16093.44, locale: Locale(identifier: "en_US")), "10.0 mi")
+    }
+
+    func testTripDistanceInNauticalMilesForKnots() {
+        XCTAssertEqual(Unit.knots.localizedTripDistance(for: 1852.0, locale: Locale(identifier: "en_US")), "1.0 nmi")
     }
 }

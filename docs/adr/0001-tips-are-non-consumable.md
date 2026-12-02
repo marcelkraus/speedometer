@@ -1,0 +1,3 @@
+# Tips are non-consumable
+
+The three tips are non-consumable purchases, though a tip is usually consumable, because each one rewards the user with the other themes and their app icons for good. Being non-consumable, every tip stays in `Transaction.currentEntitlements`, so the app derives the supporter state on the device without a server, and tips bought in earlier versions keep unlocking the themes. The product IDs `de.marcelkraus.speedometer.tip.incentive.small`, `.medium` and `.large` and their type are final in App Store Connect: a tip cannot be bought a second time, and a consumable tip would need new products and would lose the existing supporters.
