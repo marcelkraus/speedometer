@@ -5,12 +5,10 @@ enum Theme: String, CaseIterable {
     case pear, blueberry, orange, raspberry
 
     static var selected: Self {
-        // Return default theme in case the selected theme id is not set yet.
         guard let themeIdentifier = UserDefaults.standard.string(forKey: Key.selectedTheme) else {
             return .default
         }
-        // Return default theme in case the selected theme can not be used to
-        // create an `Theme`, e.g. when a `Theme` was removed.
+        // The stored theme may have been removed since.
         guard let theme = Theme(rawValue: themeIdentifier) else {
             return .default
         }
@@ -86,7 +84,7 @@ extension Theme {
 
     var speedFont: UIFont {
         let font = UIFont.systemFont(ofSize: Self.speedFontSize, weight: .thin)
-        let monospacedDigits: [UIFontDescriptor.FeatureKey: Int] = [.type: kNumberSpacingType, .selector: kMonospacedNumbersSelector]
+        let monospacedDigits: [UIFontDescriptor.FeatureKey: Int] = [.selector: kMonospacedNumbersSelector, .type: kNumberSpacingType]
         guard let descriptor = font.fontDescriptor.withDesign(.rounded)?.addingAttributes([.featureSettings: [monospacedDigits]]) else {
             return font
         }

@@ -8,7 +8,7 @@ extension UIViewController {
 
         let newView = child.view!
         newView.translatesAutoresizingMaskIntoConstraints = true
-        newView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        newView.autoresizingMask = [.flexibleHeight, .flexibleWidth]
         newView.frame = view.bounds
 
         if let existing = current {

@@ -197,6 +197,12 @@ private extension ContentViewController {
         ])
     }
 
+    func setupGestureRecognizer() {
+        let gestureRecognizer = UISwipeGestureRecognizer(target: self, action: #selector(selectNextUnit))
+        gestureRecognizer.direction = .down
+        view.addGestureRecognizer(gestureRecognizer)
+    }
+
     func setupLocationView() {
         locationViewController = LocationViewController()
         addChild(locationViewController)
@@ -225,12 +231,6 @@ private extension ContentViewController {
             stackView.topAnchor.constraint(greaterThanOrEqualTo: freeSpaceLayoutGuide.topAnchor),
         ])
         locationViewController.didMove(toParent: self)
-    }
-
-    func setupGestureRecognizer() {
-        let gestureRecognizer = UISwipeGestureRecognizer(target: self, action: #selector(selectNextUnit))
-        gestureRecognizer.direction = .down
-        view.addGestureRecognizer(gestureRecognizer)
     }
 
     func setupSettingsButtonView() {
