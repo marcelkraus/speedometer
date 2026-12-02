@@ -4,10 +4,6 @@ import UIKit
 enum Theme: String, CaseIterable {
     case pear, blueberry, orange, raspberry
 
-    private static var `default`: Self {
-        .pear
-    }
-
     static var selected: Self {
         // Return default theme in case the selected theme id is not set yet.
         guard let themeIdentifier = UserDefaults.standard.string(forKey: Key.selectedTheme) else {
@@ -28,6 +24,10 @@ enum Theme: String, CaseIterable {
 
     var isSelected: Bool {
         self == AppDelegate.shared.theme
+    }
+
+    private static var `default`: Self {
+        .pear
     }
 }
 

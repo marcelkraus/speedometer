@@ -36,12 +36,6 @@ class CircularView: UIView {
 
     private let trackLayer = CAShapeLayer()
 
-    var indicatorFillment = 0.0 {
-        didSet {
-            showIndicatorFillment()
-        }
-    }
-
     init(indicatorColor: UIColor, trackColor: UIColor) {
         self.indicatorColor = indicatorColor
         self.trackColor = trackColor
@@ -71,6 +65,12 @@ class CircularView: UIView {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    var indicatorFillment = 0.0 {
+        didSet {
+            showIndicatorFillment()
+        }
     }
 
     override func didMoveToWindow() {
