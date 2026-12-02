@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-## [Version 1.6] - To be released
+## [Version 1.6] - 2026-12-02
 
 ### Added
 
@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Changed the gauge to glide between readings, with round ends, a gradient and ticks, and the speed to count up and down with it in rounded digits of fixed width
 - Set minimum iOS version to iOS 18.0
+- Updated the screenshots for the App Store listing
 
 ### Fixed
 
