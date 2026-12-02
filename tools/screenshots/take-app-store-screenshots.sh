@@ -1,5 +1,6 @@
 #!/bin/zsh
-# take-app-store-screenshots.sh de|en—takes the App Store screenshots of one language and lays them out in var/screenshots (docs/SCREENSHOTS.md)
+# take-app-store-screenshots.sh de|en—takes the App Store screenshots of one language and lays them out in var/screenshots/iPhone/DE or …/EN
+# Needs Xcode and Google Chrome, which sets the captions.
 # zsh skips the EXIT trap when errexit ends the script from inside a function, so a failure exits through ZERR instead.
 set -u
 trap 'exit 1' ZERR
@@ -48,7 +49,7 @@ reset_simulator
 xcrun simctl install $SIM $WORK/build/Build/Products/Debug-iphonesimulator/Speedometer.app
 xcrun simctl privacy $SIM grant location $APP
 
-# The Nordschleife, one lap; 88 mph at the Twin Pines Mall; Henley's regatta course; 42 knots on the Kiel Fjord.
+# The Nordschleife, one lap behind; 88 mph on the south parking lot of the Puente Hills Mall, the Twin Pines Mall; Henley's regatta course, its length behind; 42 knots on the Kiel Fjord.
 take $RAW/1-speed.png km/h 50 50.3550,6.9500 20800
 take $RAW/2-units.png mph 39.3394 33.9925,-117.9275 1947
 take $RAW/3-rowing.png min./500m 5 51.5490,-0.8980 2112

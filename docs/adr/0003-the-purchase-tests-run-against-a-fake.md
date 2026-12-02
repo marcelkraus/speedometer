@@ -1,0 +1,3 @@
+# The purchase tests run against a fake
+
+`PurchaseManager` buys, restores and reads the tips only through a `StoreKitCalls` value, `.live` in the app and a fake in the tests. We chose the fake over `StoreKitTest` because the test runner in Xcode Cloud has no source tree and cannot read `StoreKit Configuration.storekit`. The tests still need the host app, since a purchase takes a window scene. The cost is that no test loads the products or holds the product IDs against the App Store: a test purchase from Xcode, where the scheme uses the `.storekit` file, checks both by hand, and `tools/purchase-check` walks the owner through it.

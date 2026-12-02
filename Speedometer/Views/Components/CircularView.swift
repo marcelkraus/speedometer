@@ -1,10 +1,10 @@
 import UIKit
 
 class CircularView: UIView {
+    private static let endAngle = CGFloat.pi * 1.5
+
     /// A round cap draws a dot even for an empty arc, so the indicator hides below this fillment.
     private static let hiddenFillment = 0.003
-
-    private static let endAngle = CGFloat.pi * 1.5
 
     private static let lightTintShare = 0.55
 

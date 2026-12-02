@@ -1,0 +1,10 @@
+#!/bin/zsh
+# set-version <version>—sets MARKETING_VERSION of every configuration, as in: set-version 1.7
+# The target editor in Xcode would move keys from Info.plist into the build settings, so the project file is changed directly.
+set -eu
+[[ ${1:-} =~ '^[0-9]+(\.[0-9]+){1,2}$' ]] || { echo "usage: ${0:t} <version>" >&2; exit 2; }
+PROJECT=${0:a:h:h}/Speedometer.xcodeproj/project.pbxproj
+sed -i '' -E "s/(MARKETING_VERSION = )[^;]*;/\\1$1;/" $PROJECT
+COUNT=$(grep -cF "MARKETING_VERSION = $1;" $PROJECT || true)
+(( COUNT > 0 )) || { echo "no MARKETING_VERSION in $PROJECT" >&2; exit 1; }
+echo "$COUNT configurations at $1"
