@@ -4,13 +4,13 @@ import UIKit
 class AppDelegate: UIResponder, UIApplicationDelegate {
     static var shared = AppDelegate()
 
+    let purchaseManager = PurchaseManager()
+
     private(set) var theme: Theme = .selected {
         didSet {
             UserDefaults.standard.set(theme.rawValue, forKey: Key.selectedTheme)
         }
     }
-
-    let purchaseManager = PurchaseManager()
 
     var isSupporter: Bool {
         purchaseManager.isSupporter

@@ -7,10 +7,6 @@ enum Unit: String, CaseIterable {
     case knots = "kn"
     case split500 = "min./500m"
 
-    private static var `default`: Self {
-        Locale.current.measurementSystem == .metric ? .kilometersPerHour : .milesPerHour
-    }
-
     static var selected: Self {
         // Return default unit in case the selected unit id can not be fetched
         // from UserDefaults or still contains an Int (e.g. fauly migration).
@@ -101,6 +97,10 @@ enum Unit: String, CaseIterable {
         }
 
         return String(format: "%.0f", speed)
+    }
+
+    private static var `default`: Self {
+        Locale.current.measurementSystem == .metric ? .kilometersPerHour : .milesPerHour
     }
 
     private var lengthUnit: UnitLength {

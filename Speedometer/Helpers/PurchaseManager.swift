@@ -5,12 +5,6 @@ import UIKit
 final class PurchaseManager {
     /// The calls into the App Store; a test cannot create a Product or a Transaction, so it replaces these instead.
     struct StoreKitCalls {
-        var ownsTip: @MainActor () async -> Bool
-        var purchase: @MainActor (Tip, UIScene) async throws -> Bool
-        /// Syncing asks for the Apple ID, which no test can answer.
-        var sync: @MainActor () async throws -> Void
-        var updates: @MainActor () -> AsyncStream<Void>
-
         static let live = StoreKitCalls {
             // Every tip is a non-consumable, so any current entitlement marks a supporter.
             for await verificationResult in Transaction.currentEntitlements {
@@ -48,6 +42,12 @@ final class PurchaseManager {
                 }
             }
         }
+
+        var ownsTip: @MainActor () async -> Bool
+        var purchase: @MainActor (Tip, UIScene) async throws -> Bool
+        /// Syncing asks for the Apple ID, which no test can answer.
+        var sync: @MainActor () async throws -> Void
+        var updates: @MainActor () -> AsyncStream<Void>
 
         private static func finish(_ verificationResult: VerificationResult<Transaction>) async -> Bool {
             guard case let .verified(transaction) = verificationResult else {

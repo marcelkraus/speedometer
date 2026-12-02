@@ -70,23 +70,6 @@ class ContentViewController: UIViewController {
         return settingsButtonView
     }()
 
-    var unit: Unit = .selected {
-        didSet {
-            speedViewController.unit = unit
-            showTripDistance()
-
-            if showsSpeed {
-                showSpeed(speedAnimator.metersPerSecond)
-            }
-        }
-    }
-
-    var tripDistance: Double = 0.0 {
-        didSet {
-            showTripDistance()
-        }
-    }
-
     init() {
         super.init(nibName: nil, bundle: nil)
 
@@ -102,6 +85,23 @@ class ContentViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    var unit: Unit = .selected {
+        didSet {
+            speedViewController.unit = unit
+            showTripDistance()
+
+            if showsSpeed {
+                showSpeed(speedAnimator.metersPerSecond)
+            }
+        }
+    }
+
+    var tripDistance: Double = 0.0 {
+        didSet {
+            showTripDistance()
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {

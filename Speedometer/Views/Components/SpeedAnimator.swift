@@ -11,12 +11,12 @@ class SpeedAnimator {
 
     private let showFrame: (Double) -> Void
 
-    var metersPerSecond: Double {
-        animation.metersPerSecond
-    }
-
     init(showFrame: @escaping (Double) -> Void) {
         self.showFrame = showFrame
+    }
+
+    var metersPerSecond: Double {
+        animation.metersPerSecond
     }
 
     func animate(to metersPerSecond: Double) {
