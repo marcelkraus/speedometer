@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
-## [Version 1.6.1] - Pending release
+## [Version 1.6.1] - 2026-12-08
 
 ### Changed
 
