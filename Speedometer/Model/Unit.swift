@@ -7,19 +7,13 @@ enum Unit: String, CaseIterable {
     case knots = "kn"
     case split500 = "min./500m"
 
-    private static var `default`: Self {
-        Locale.current.measurementSystem == .metric ? .kilometersPerHour : .milesPerHour
-    }
-
     static var selected: Self {
-        // Return default unit in case the selected unit id can not be fetched
-        // from UserDefaults or still contains an Int (e.g. fauly migration).
+        // A faulty migration can leave an Int behind.
         guard let unitIdentifier = UserDefaults.standard.string(forKey: Key.selectedUnit) else {
             return .default
         }
 
-        // Return default unit in case the selected unit can not be used to
-        // create an `Unit`, e.g. when an `Unit` was removed.
+        // The stored unit may have been removed since.
         guard let unit = Unit(rawValue: unitIdentifier) else {
             return .default
         }
@@ -48,8 +42,6 @@ enum Unit: String, CaseIterable {
     }
 
     func calculateSpeed(for speedProvidedByDevice: Double) -> Double {
-        // There is a minimum of 0.5 m/s needed before the app will return a
-        // calculated speed.
         guard speedProvidedByDevice > 0.5 else {
             return 0
         }
@@ -92,7 +84,6 @@ enum Unit: String, CaseIterable {
 
             var string = formatter.string(from: speed) ?? "00:00"
 
-            // Hack to remove the first of two leading zeros for the minute
             if string.count == 5 && string.first == "0" {
                 string.remove(at: string.startIndex)
             }
@@ -101,6 +92,10 @@ enum Unit: String, CaseIterable {
         }
 
         return String(format: "%.0f", speed)
+    }
+
+    private static var `default`: Self {
+        Locale.current.measurementSystem == .metric ? .kilometersPerHour : .milesPerHour
     }
 
     private var lengthUnit: UnitLength {

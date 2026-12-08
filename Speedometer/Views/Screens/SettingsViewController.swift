@@ -8,30 +8,6 @@ protocol SettingsViewControllerDelegate: AnyObject {
 class SettingsViewController: UIViewController {
     weak var delegate: SettingsViewControllerDelegate?
 
-    private var isBlocked = false {
-        didSet {
-            switch isBlocked {
-            case true:
-                addChild(blockingOverlayViewController)
-
-                blockingOverlayViewController.view.translatesAutoresizingMaskIntoConstraints = false
-                view.addSubview(blockingOverlayViewController.view)
-                NSLayoutConstraint.activate([
-                    blockingOverlayViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
-                    blockingOverlayViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                    blockingOverlayViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                    blockingOverlayViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-                ])
-
-                blockingOverlayViewController.didMove(toParent: self)
-            case false:
-                blockingOverlayViewController.willMove(toParent: self)
-                blockingOverlayViewController.view.removeFromSuperview()
-                blockingOverlayViewController.removeFromParent()
-            }
-        }
-    }
-
     private lazy var blockingOverlayViewController: UIViewController = BlockingOverlayViewController()
 
     private lazy var separatorView: UIView = {
@@ -203,6 +179,30 @@ class SettingsViewController: UIViewController {
 
     @objc func didTapCloseButton() {
         delegate?.settingsViewControllerDidTapCloseButton(self)
+    }
+
+    private var isBlocked = false {
+        didSet {
+            switch isBlocked {
+            case true:
+                addChild(blockingOverlayViewController)
+
+                blockingOverlayViewController.view.translatesAutoresizingMaskIntoConstraints = false
+                view.addSubview(blockingOverlayViewController.view)
+                NSLayoutConstraint.activate([
+                    blockingOverlayViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
+                    blockingOverlayViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                    blockingOverlayViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                    blockingOverlayViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                ])
+
+                blockingOverlayViewController.didMove(toParent: self)
+            case false:
+                blockingOverlayViewController.willMove(toParent: self)
+                blockingOverlayViewController.view.removeFromSuperview()
+                blockingOverlayViewController.removeFromParent()
+            }
+        }
     }
 }
 

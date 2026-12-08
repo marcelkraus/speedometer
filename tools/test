@@ -1,0 +1,23 @@
+#!/bin/zsh
+# test [--release] [xcodebuild arguments]—runs the tests on the simulator named in SIMULATOR, an iPhone 17 Pro unless set; with --release it builds the Release configuration after them
+# What xcodebuild said lies in .scratch/test.log and .scratch/release.log.
+set -u
+REPOSITORY=${0:a:h:h}; WORK=$REPOSITORY/.scratch
+SIMULATOR=${SIMULATOR:-iPhone 17 Pro}
+RELEASE=""; (( ${@[(I)--release]} )) && { RELEASE=yes; argv=("${(@)argv:#--release}") }
+
+# awk compares the name as text, so a name with a dot or a bracket matches itself and nothing else.
+ID=$(xcrun simctl list devices available | awk -v name="$SIMULATOR (" '{ sub(/^ +/, "") } index($0, name) == 1 { match($0, /\([0-9A-F-]+\)/); print substr($0, RSTART + 1, RLENGTH - 2); exit }')
+[[ -n $ID ]] || { echo "no $SIMULATOR simulator; name one in SIMULATOR" >&2; exit 1; }
+
+cd $REPOSITORY; mkdir -p $WORK
+xcodebuild test -project Speedometer.xcodeproj -scheme Speedometer -destination "platform=iOS Simulator,id=$ID" -derivedDataPath $WORK/build-tests "$@" > $WORK/test.log 2>&1
+RESULT=$?
+grep -E ": error:|✘|TEST SUCCEEDED|TEST FAILED|Test run with|Executed [0-9]+ tests" $WORK/test.log | grep -v "^ld:" | sort -u | tail -40
+(( RESULT == 0 )) || { echo "the tests failed, see $WORK/test.log" >&2; exit $RESULT; }
+[[ -n $RELEASE ]] || exit 0
+
+# No device and no signing: the build only has to compile as the App Store build does.
+xcodebuild build -project Speedometer.xcodeproj -scheme Speedometer -configuration Release -destination generic/platform=iOS -derivedDataPath $WORK/build-release CODE_SIGNING_ALLOWED=NO > $WORK/release.log 2>&1 \
+  || { grep -E ": error:" $WORK/release.log | sort -u | tail -40; echo "the Release build failed, see $WORK/release.log" >&2; exit 1; }
+grep -E "BUILD SUCCEEDED" $WORK/release.log

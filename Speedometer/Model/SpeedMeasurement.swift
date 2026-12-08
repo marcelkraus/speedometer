@@ -48,13 +48,13 @@ struct SpeedMeasurement {
     private var lastLocation: Location?
     private var lastAcceptedLocation: CLLocation?
 
-    var tripDistance: CLLocationDistance {
-        defaults.double(forKey: Key.tripDistance)
-    }
-
     init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
         self.defaults = defaults
         self.now = now
+    }
+
+    var tripDistance: CLLocationDistance {
+        defaults.double(forKey: Key.tripDistance)
     }
 
     /// A dropped reading returns `nil`, so the screen keeps the last readout.

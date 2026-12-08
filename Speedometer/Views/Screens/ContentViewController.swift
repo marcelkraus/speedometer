@@ -70,23 +70,6 @@ class ContentViewController: UIViewController {
         return settingsButtonView
     }()
 
-    var unit: Unit = .selected {
-        didSet {
-            speedViewController.unit = unit
-            showTripDistance()
-
-            if showsSpeed {
-                showSpeed(speedAnimator.metersPerSecond)
-            }
-        }
-    }
-
-    var tripDistance: Double = 0.0 {
-        didSet {
-            showTripDistance()
-        }
-    }
-
     init() {
         super.init(nibName: nil, bundle: nil)
 
@@ -102,6 +85,23 @@ class ContentViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    var unit: Unit = .selected {
+        didSet {
+            speedViewController.unit = unit
+            showTripDistance()
+
+            if showsSpeed {
+                showSpeed(speedAnimator.metersPerSecond)
+            }
+        }
+    }
+
+    var tripDistance: Double = 0.0 {
+        didSet {
+            showTripDistance()
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -197,6 +197,12 @@ private extension ContentViewController {
         ])
     }
 
+    func setupGestureRecognizer() {
+        let gestureRecognizer = UISwipeGestureRecognizer(target: self, action: #selector(selectNextUnit))
+        gestureRecognizer.direction = .down
+        view.addGestureRecognizer(gestureRecognizer)
+    }
+
     func setupLocationView() {
         locationViewController = LocationViewController()
         addChild(locationViewController)
@@ -225,12 +231,6 @@ private extension ContentViewController {
             stackView.topAnchor.constraint(greaterThanOrEqualTo: freeSpaceLayoutGuide.topAnchor),
         ])
         locationViewController.didMove(toParent: self)
-    }
-
-    func setupGestureRecognizer() {
-        let gestureRecognizer = UISwipeGestureRecognizer(target: self, action: #selector(selectNextUnit))
-        gestureRecognizer.direction = .down
-        view.addGestureRecognizer(gestureRecognizer)
     }
 
     func setupSettingsButtonView() {

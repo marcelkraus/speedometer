@@ -10,6 +10,14 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
+## How they close
+
+A ticket closes when its work is committed to `develop`: its `Status:` line reads `done`, with what proved it, and its boxes are checked. A spec closes with its last ticket.
+
+## Ideas
+
+An idea becomes a spec when it is picked up, and it leaves the list of ideas once the spec stands.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).

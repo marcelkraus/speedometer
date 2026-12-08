@@ -4,13 +4,13 @@ import UIKit
 class AppDelegate: UIResponder, UIApplicationDelegate {
     static var shared = AppDelegate()
 
+    let purchaseManager = PurchaseManager()
+
     private(set) var theme: Theme = .selected {
         didSet {
             UserDefaults.standard.set(theme.rawValue, forKey: Key.selectedTheme)
         }
     }
-
-    let purchaseManager = PurchaseManager()
 
     var isSupporter: Bool {
         purchaseManager.isSupporter
@@ -40,13 +40,12 @@ private extension AppDelegate {
 
         UserDefaults.standard.register(defaults: [
             Key.appStartCounter: 0,
-            Key.selectedUnit: defaultUnit.rawValue,
             Key.selectedTheme: defaultTheme.rawValue,
+            Key.selectedUnit: defaultUnit.rawValue,
         ])
     }
 
     func migrateTo12() {
-        // Old Raw Value (Int): New Raw Value (String)
         let migrationTable: [Int: String] = [
             1: "km/h",
             2: "mph",
