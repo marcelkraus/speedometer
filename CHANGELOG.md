@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## Unreleased
 
+## [Version 1.6.1] - Pending release
+
+### Changed
+
+- Updated the screenshots for the App Store listing
+
 ## [Version 1.6] - 2026-12-02
 
 ### Added
